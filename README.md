@@ -133,7 +133,4 @@ the verification scripts.
 
 References
 - Pic, R., Dombry, C., Naveau, P. and Taillardat, M. (2024), arXiv:2407.02125.
-- Groenquist, P. et al. (2021), *Deep learning for post-processing ensemble weather forecasts*, Phil. Trans. R. Soc. A.
-- Scheuerer, M. and Hamill, T. M. (2015), *Statistical post-processing of ensemble precipitation forecasts by fitting censored, shifted gamma distributions*, Mon. Weather Rev.
-- Jordan, A., Krueger, F. and Lerch, S. (2019), *Evaluating probabilistic forecasts with scoringRules*, J. Stat. Softw.
-- Jolliffe, I. T. and Primo, C. (2008), *Evaluating rank histograms using decompositions of the chi-square test statistic*, Mon. Weather Rev.
+
