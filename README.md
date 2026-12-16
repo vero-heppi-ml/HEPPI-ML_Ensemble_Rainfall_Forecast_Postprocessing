@@ -1,18 +1,13 @@
 # HEPPI-ML_Ensemble_Rainfall_Forecast_Postprocessing
 **Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning** 
 
-This repository contains the code for the statistical post-processing of 24 h accumulated precipitation
+This repository contains the code for the ML-based post-processing of 24 h accumulated precipitation
 forecasts from the NCMRWF global ensemble over India, on a 0.25° x 0.25°
-(128 x 128) latitude-longitude grid, verified against IMD gridded analyses using distributional regression U-Net.
-
-A U-Net predicts, at every grid point, the three parameters of a **censored
-shifted gamma distribution** (CSGD). Hyperparameters are chosen by **nested year-wise
-cross-validation** with Optuna.
+latitude-longitude grid, verified against IMD gridded analyses using distributional regression U-Net.
 
 The repository contains the complete pipeline, the job scripts that produced
 the published results. However, the large arrays - predicted
-parameter fields, trained weights and per-pixel-day CRPS - are not included;
-see [Reproducing the released results](#reproducing-the-released-results).
+parameter fields, trained weights and per-pixel-day CRPS - are not included.
 
 - [Method](#method)
 - [Data](#data)
@@ -27,12 +22,14 @@ see [Reproducing the released results](#reproducing-the-released-results).
 resolution, then `depth` encoder stages with 64 and 128 filters, a matching
 decoder with skip connections, and a final 3 x 3 convolution giving the three
 parameter fields. The released configuration uses `depth = 2` and ordinary
-convolutions.
+convolutions. The U-Net predicts, at every grid point, the three parameters of a **censored
+shifted gamma distribution** (CSGD). Hyperparameters are chosen by **nested year-wise
+cross-validation** with Optuna.
 
 
 ## Data
 
-The dataset used is provided by NCMRWF. In the present study, Day-1 rainfall forecasts from 23 ensemble members of NEPS-G were used for 2019–2024 period. The daily observed rainfall was obtained from the India Meteorological Department (IMD) gridded rainfall dataset at
+The dataset used is provided by NCMRWF India. In the study, Day-1 rainfall forecasts from 23 ensemble members of NEPS-G were used for 2019–2024 period. The daily observed rainfall was obtained from the India Meteorological Department (IMD) gridded rainfall dataset at
 0.25◦ × 0.25◦
 
 ## Repository layout
