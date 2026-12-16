@@ -1,4 +1,4 @@
-# HEPPI-ML_Ensemble_Rainfall_Forecast_Postprocessing
+# HEPPI-ML-Ensemble-Rainfall-Forecast-Postprocessing
 **Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning** 
 
 This repository contains the code for the ML-based post-processing of 24 h accumulated precipitation
