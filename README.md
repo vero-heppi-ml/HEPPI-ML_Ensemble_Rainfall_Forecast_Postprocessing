@@ -1,16 +1,16 @@
 # HEPPI-ML_Ensemble_Rainfall_Forecast_Postprocessing
-Code accompanying the paper: # Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning 
+**Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning** 
 
-Code for the statistical post-processing of 24 h accumulated precipitation
+This repository contains the code for the statistical post-processing of 24 h accumulated precipitation
 forecasts from the NCMRWF global ensemble over India, on a 0.25° x 0.25°
-(128 x 128) latitude-longitude grid, verified against IMD gridded analyses.
+(128 x 128) latitude-longitude grid, verified against IMD gridded analyses using distributional regression U-Net.
 
 A U-Net predicts, at every grid point, the three parameters of a **censored
 shifted gamma distribution** (CSGD). Hyperparameters are chosen by **nested year-wise
 cross-validation** with Optuna.
 
 The repository contains the complete pipeline, the job scripts that produced
-the published results. The large arrays - predicted
+the published results. However, the large arrays - predicted
 parameter fields, trained weights and per-pixel-day CRPS - are not included;
 see [Reproducing the released results](#reproducing-the-released-results).
 
