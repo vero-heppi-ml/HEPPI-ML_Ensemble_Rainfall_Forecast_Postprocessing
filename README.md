@@ -29,16 +29,10 @@ decoder with skip connections, and a final 3 x 3 convolution giving the three
 parameter fields. The released configuration uses `depth = 2` and ordinary
 convolutions.
 
-**Nested cross-cross testing.** Each of the six years 2019-2024 is held out once
-as the outer test year. Within the remaining five development years, Optuna
-(TPE sampler, median pruner) searches the learning rate, the batch size and the
-number of epochs by leave-one-year-out inner cross-validation, scoring each
-inner fold by its pixel-day-weighted validation CRPS at the final epoch.
 
 ## Data
 
-The dataset used is based on the Indian subcontinent provided by NCMRWF. In the present study, Day-1 rainfall forecasts from 23 ensemble members of NEPS-G were used for 2019–2024 period.
-The daily observed rainfall was obtained from the India Meteorological Department (IMD) gridded rainfall dataset at
+The dataset used is provided by NCMRWF. In the present study, Day-1 rainfall forecasts from 23 ensemble members of NEPS-G were used for 2019–2024 period. The daily observed rainfall was obtained from the India Meteorological Department (IMD) gridded rainfall dataset at
 0.25◦ × 0.25◦
 
 ## Repository layout
