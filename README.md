@@ -134,3 +134,8 @@ the verification scripts.
 References
 - Pic, R., Dombry, C., Naveau, P. and Taillardat, M. (2024), arXiv:2407.02125.
 
+## Acknowledgment
+This work was supported by the Heavy Precipitation Forecast
+Post-processing over India with Machine Learning (HEPPI-ML) project,
+funded through a Met Office UK call within the Weather and Climate
+Science for Service Partnership – India programme (WCSSP-India).
