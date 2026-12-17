@@ -118,6 +118,6 @@ and which the `LICENSE` file reproduces.
 
 
 ## Acknowledgment
-This work was supported by the HEavy Precipitation forecast Postprocessing for India with Machine Learning (HEPPIML) project under the Weather and Climate Science for Service Partnership (WCSSP) India programme, funded by the UK Government’s International Science Partnerships Fund, with the UK Met Office as a delivery partner, and by the Natural Environment Research Coun485 cil (NERC; grant no. NE/X014827/1) through the Bridge project. 
+This work was supported by the HEavy Precipitation forecast Postprocessing for India with Machine Learning (HEPPI-ML) project under the Weather and Climate Science for Service Partnership (WCSSP) India programme, funded by the UK Government’s International Science Partnerships Fund, with the UK Met Office as a delivery partner, and by the Natural Environment Research Council (NERC; grant no. NE/X014827/1) through the Bridge project. 
 We thank the National Centre for Medium Range Weather Forecasting (NCMRWF), India, for providing the NEPS-G ensemble rainfall forecasts. We also thank Romain Pic, Clément Dombry, Philippe Naveau, and Maxime Taillardat for making their distributional regression U-Net code publicly available. We gratefully acknowledge the use of the
 University of Birmingham’s BlueBEAR High Performance Computing (HPC) service for model training and evaluation
