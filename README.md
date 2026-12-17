@@ -28,9 +28,7 @@ cross-validation** with Optuna.
 
 
 ## Data
-
-The dataset used is provided by NCMRWF India. In the study, Day-1 rainfall forecasts from 23 ensemble members of NEPS-G were used for 2019–2024 period. The daily observed rainfall was obtained from the India Meteorological Department (IMD) gridded rainfall dataset at
-0.25◦ × 0.25◦
+The dataset used is provided by NCMRWF India. The 23-member Day-1 ensemble precipitation forecasts from the NEPS-G system are available through the ECMWF TIGGE archive: https://ecds.ecmwf.int/datasets/tigge-forecasts. The gridded rainfall observations from the India Meteorological Department (IMD) are available at https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_Bin.html.
 
 ## Repository layout
 
