@@ -12,7 +12,9 @@ REPO="${REPO:-/rds/projects/w/widmannm-ml-emos/Veronica/UNET_NCMRWF_18_25_CV_v3_
 
 # Input data, read only: X_trainval.npy, Y_trainval.npy, trainval_dow.npy,
 # X_constant.npy and, for the verification scripts, X_raw_trainval.npy.
-DATA="${DATA:-/rds/projects/w/widmannm-ml-emos/UNET_NCMRWF_18_25_CV/unet_NCMRWF/data_CT}"
+# This variant of the repository has no real data, so the default is the
+# synthetic set; point DATA at the real arrays if you have them.
+DATA="${DATA:-${REPO}/data/synthetic}"
 
 # Python virtual environment with the packages of requirements.txt.
 VENV="${VENV:-/rds/projects/w/widmannm-ml-emos/naosevuo/envs/tf_env39}"
