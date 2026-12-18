@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "note": "Simulated data. No value here derives from NCMRWF, IMD or any other observed or forecast source.",
+  "generator": "preprocessing/make_synthetic_data.py",
+  "seed": 20240101,
+  "grid": [
+    32,
+    32
+  ],
+  "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "days_per_year": 41,
+  "n_days": 246,
+  "n_members": 23,
+  "land_fraction": 0.6396484375,
+  "land_pixel_days": 161130,
+  "simulation": {
+    "forecast_skill": 0.8,
+    "member_spread": 0.3,
+    "wet_bias": 1.25,
+    "gamma_shape": 1.0,
+    "clim_range_mm": [
+      3.0,
+      21.0
+    ]
+  },
+  "rain_mm": {
+    "observed_mean": 9.637964248657227,
+    "observed_max": 586.7425537109375,
+    "observed_p99": 104.36119720458953,
+    "observed_p99.9": 246.95387017822537,
+    "ensemble_mean": 13.119322776794434,
+    "frequency_above": {
+      "1": 0.5483832929932353,
+      "10": 0.25152982064171786,
+      "30": 0.0821882951653944,
+      "60": 0.02860423260721157,
+      "100": 0.011040774529882703
+    }
+  }
+}
