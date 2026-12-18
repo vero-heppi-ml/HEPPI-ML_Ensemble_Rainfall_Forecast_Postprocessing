@@ -1,4 +1,4 @@
-# Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning
+# "Postprocessing of Ensemble Rainfall Forecasts over India with U-Net
 
 <p align="center">
   <img src="assets/uob.png" alt="Logo 1" height="60">
