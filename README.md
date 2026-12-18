@@ -39,18 +39,10 @@ The 23-member Day-1 ensemble precipitation forecasts from the NEPS-G system are 
 TIGGE archive: https://ecds.ecmwf.int/datasets/tigge-forecasts. The gridded rainfall observations from the India Meteorological Department
 (IMD) are available at https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_Bin.html.
 
-In this repository, synthetic ones of same real data configuration are generated into `data/synthetic/` ([below](#synthetic-data)).
+In this repository, synthetic data similar to the real data configuration are generated into `data/synthetic/` ([below](#synthetic-data)).
 They are expected in one directory,
 given by `--data_dir` or by the environment variable `UNET_DATA_DIR`
 (default: `./data`):
-
-| File | Shape | Contents |
-| ---- | ----- | -------- |
-| `X_trainval.npy` | (N, H, W, 4) | ensemble minimum, mean, maximum, standard deviation (mm) |
-| `Y_trainval.npy` | (N, H, W) | observed 24 h precipitation (mm); NaN at sea points |
-| `trainval_dow.npy` | (N,) | the **year** of each day, which defines the folds |
-| `X_constant.npy` | (H, W, 3) | static fields |
-| `X_raw_trainval.npy` | (N, H, W, M) | raw ensemble members, needed for verification only |
 
 `preprocessing/ensemble_stats.py` builds `X_trainval.npy` from the raw members:
 
