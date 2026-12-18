@@ -1,16 +1,15 @@
 # Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning
 
-Code for the ML based post-processing of 24 h accumulated precipitation
-forecasts from the NCMRWF global ensemble over India.
-
-A U-Net predicts, at every grid point, the three parameters of a **censored
-shifted gamma distribution** (CSGD). Hyperparameters are chosen by **nested year-wise
-cross-validation** with Optuna, so that every reported score comes from a year
-that took no part in choosing the model that forecasts it.
-
-The repository contains the complete pipeline and the job scripts that produced
-the results. However, the large arrays - predicted
-parameter fields, trained weights and per-pixel-day CRPS - are not included.
+<p align="center">
+  <img src="assets/uob.png" alt="Logo 1" height="60">
+  &nbsp;&nbsp;&nbsp;
+  <img src="assets/ncmrwf.png" alt="Logo 2" height="60">
+  &nbsp;&nbsp;&nbsp;
+  <img src="assets/metoffice.png" alt="Logo 3" height="60">
+</p>
+The repository contains the complete pipeline code for the ML based post-processing of 24 h accumulated precipitation
+forecasts from the NCMRWF global ensemble over India along the job scripts that produced
+the results. 
 
 The data folder contains sample data generated to allow the pipeline to run end-to end and 
 carries no real data that were used in the experiment: `preprocessing/make_synthetic_data.py` simulates
