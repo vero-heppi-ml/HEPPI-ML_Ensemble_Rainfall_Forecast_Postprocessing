@@ -1,121 +1,148 @@
-# HEPPI-ML-Ensemble-Rainfall-Forecast-Postprocessing
-**Postprocessing of Ensemble Rainfall Forecasts over India with Deep Learning** 
+# Synthetic data
 
-This repository contains the code for the ML-based post-processing of 24 h accumulated precipitation
-forecasts from the NCMRWF global ensemble over India, on a 0.25° x 0.25°
-latitude-longitude grid, verified against IMD gridded analyses using distributional regression U-Net.
+Simulated inputs, generated from a seed by
+`preprocessing/make_synthetic_data.py`, so that the whole pipeline can be run
+end to end from a fresh clone with no input data of any kind.
 
-The repository contains the complete pipeline, the job scripts that produced
-the published results. However, the large arrays - predicted
-parameter fields, trained weights and per-pixel-day CRPS - are not included.
+**Nothing here is real.** No observation, forecast, grid point or coastline in
+this directory derives from NCMRWF, IMD or any other source. The grid is a
+32 x 32 square of invented land and sea; it is not a place. The arrays are not
+committed - they are regenerated from the seed - so the repository carries no
+data at all.
 
-- [Method](#method)
-- [Data](#data)
-- [Repository layout](#repository-layout)
-- [Installation](#installation)
-- [Running the pipeline](#running-the-pipeline)
-- [Provenance and licence](#provenance-and-licence)
+**The scores obtained from it are not results.** They say nothing about how the
+method performs on real forecasts, and with a tiny search (2-3 epochs) they say
+little about the model either. Use this to check that the code runs, to see
+what each stage writes, and to read the pipeline with concrete array shapes in
+hand.
 
-## Method
+## Generating it
 
-**Model.** The U-Net of Groenquist et al. (2021): a 32-filter stem at full
-resolution, then `depth` encoder stages with 64 and 128 filters, a matching
-decoder with skip connections, and a final 3 x 3 convolution giving the three
-parameter fields. The released configuration uses `depth = 2` and ordinary
-convolutions. The U-Net predicts, at every grid point, the three parameters of a **censored
-shifted gamma distribution** (CSGD). Hyperparameters are chosen by **nested year-wise
-cross-validation** with Optuna.
-
-
-## Data
-The dataset used is provided by NCMRWF India. The 23-member Day-1 ensemble precipitation forecasts from the NEPS-G system are available through the ECMWF TIGGE archive: https://ecds.ecmwf.int/datasets/tigge-forecasts. The gridded rainfall observations from the India Meteorological Department (IMD) are available at https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_Bin.html.
-
-## Repository layout
-
-```
-unet/
-  pipeline.py           data loading, preprocessing, model, CRPS scoring (shared)
-  nested_cv.py          stage 1: nested CV with Optuna, plus the final model per fold
-  final_multiseed.py    stage 2: final models for several seeds, parameters averaged
-utils/
-  unet_india.py         U-Net, per-pixel scaling, CRPS losses, Keras wrappers
-  scores.py             fair ensemble CRPS, CSGD cdf/quantile, Jolliffe-Primo tests
-  maps.py               model grid and the CRPSS map
-metrics/
-  score_nested_cv.py    stage 3a: CRPS, CRPSS and maps, per year and pooled
-  verify_nested_cv.py   stage 3b: ROC, reliability, Brier skill, rank histograms
-preprocessing/
-  ensemble_stats.py     raw ensemble members -> the four predictor fields
-jobs/
-  env.sh                paths and modules, sourced by every job script
-  job_nested_cv.sh      stage 1 as a six-task GPU array, one outer fold per task
-  job_final_3seed.sh    stage 2 as a six-task GPU array
-  job_postprocess.sh    stage 3, CPU only
-output/                 released result
-
-```
-
-Every script is runnable on its own and documents its arguments with
-`--help`; the job scripts show the settings that produced the released results.
-
-## Installation
-
-Python 3.9 with TensorFlow 2.8:
+`jobs/run_synthetic.sh` does this automatically if the arrays are missing, or:
 
 ```bash
-python3 -m venv tf_env39
-source tf_env39/bin/activate
-pip install -r requirements.txt
+cd preprocessing && python3 make_synthetic_data.py
 ```
 
-TensorFlow 2.8 needs CUDA 11.3 and cuDNN 8.2 for GPU training. Training was
-done on one NVIDIA A100; the post-processing scripts need no GPU. On an HPC
-system with environment modules, put the module commands in `jobs/env.sh`.
+The seed is fixed, so the arrays are identical on every machine and
+`synthetic_info.json`, which records the settings and the resulting statistics,
+is reproduced byte for byte. `--help` lists what can be varied.
 
-## Running the pipeline
+## What is simulated, and why
 
-With SLURM, from the `jobs/` directory:
+The generator reproduces only the properties the pipeline actually depends on:
+
+| Property | Why the pipeline needs it |
+| -------- | ------------------------- |
+| A land/sea mask, sea NaN in the observations | exercises the masking of the loss and of every score |
+| A smooth spatial climatology | gives the per-pixel scalers and the location-climatology channels something to remove |
+| Zero-inflated, heavy-tailed daily rainfall | the CSGD has a point mass at zero and a long right tail to fit |
+| Rain at every verification threshold | all of 1, 10, 30, 60 and 100 mm have a non-zero base rate, so ROC and reliability are defined |
+| An ensemble that is skilful but wet-biased and underdispersive | leaves something for post-processing to correct, so the smoke test is slightly more informative than noise |
+
+Rainfall is built from a latent field `z`, the rain rate being
+`clim * exp(z)` for a per-pixel climatological mean `clim`. The truth and the
+forecast share part of that field, which is where the forecast's skill comes
+from:
+
+```
+z_truth    = latent_scale * anomaly_t + synoptic_t + year_offset
+z_forecast = rho * z_truth + sqrt(1 - rho^2) * independent_t
+z_member   = z_forecast + N(0, member_spread)
+```
+
+`rho` (`--forecast_skill`, 0.8) sets how much the ensemble knows.
+`--member_spread` (0.30) is deliberately smaller than the forecast's own error,
+so the ensemble is underdispersive, and `--wet_bias` (1.25) multiplies every
+member, so it is systematically too wet. Values are capped at
+`--max_rain` (800 mm), a plausible daily maximum.
+
+## Shapes
+
+The file names, shapes, dtypes and axis order are those of the real inputs, so
+no script needs changing:
+
+| File | Shape |
+| ---- | ----- |
+| `X_trainval.npy` | (246, 32, 32, 4) float32 |
+| `Y_trainval.npy` | (246, 32, 32) float32, NaN at sea |
+| `trainval_dow.npy` | (246,) int64, the year of each day |
+| `X_constant.npy` | (32, 32, 3) float64 |
+| `X_raw_trainval.npy` | (246, 32, 32, 23) float32 |
+
+246 days, 41 in each of 2019-2024, so all six outer folds and all five inner
+folds of each exist. 32 is a multiple of 4, so the released encoder depth of 2,
+which halves the resolution twice, fits; a deeper encoder would need a larger
+grid. The ensemble has 23 members, at least the 17 that the rank histogram in
+`verify_nested_cv.py` draws without replacement.
+
+## How close it is to the real thing
+
+Over land pixel-days, against the real 32 x 32 crop these settings were tuned
+towards:
+
+| | Synthetic | Real crop |
+| ---- | --------- | --------- |
+| Mean observed rain | 9.64 mm | 10.05 mm |
+| Maximum | 587 mm | 670 mm |
+| 99th percentile | 104 mm | 102 mm |
+| 99.9th percentile | 247 mm | 223 mm |
+| Above 1 mm | 54.8% | 56.7% |
+| Above 10 mm | 25.2% | 26.3% |
+| Above 30 mm | 8.2% | 9.1% |
+| Above 60 mm | 2.9% | 3.0% |
+| Above 100 mm | 1.1% | 1.0% |
+| Ensemble mean | 13.12 mm | 13.08 mm |
+| Land fraction | 64.0% | 64.2% |
+
+The marginal distribution is close. The spatial and temporal structure is not:
+smooth Gaussian fields are not monsoon dynamics, there is no orography driving
+the rainfall, and no day here is any real day.
+
+## Running on it
 
 ```bash
-sbatch job_nested_cv.sh                  # stage 1: six outer folds, two GPUs at a time
-sbatch job_final_3seed.sh                # stage 2: three seeds per fold
-sbatch job_postprocess.sh nested_cv_3seed  # stage 3: scores, maps, verification
+cd jobs && ./run_synthetic.sh
 ```
 
-Stage 1 is resumable: a fold stopped by the walltime continues from its Optuna
-journal when the same array index is resubmitted, and a fold whose search has
-already finished exits in seconds.
+All three stages, all six outer folds, on the CPU, with a deliberately tiny
+search (3 trials, 2-3 epochs, 2 seeds) - about five minutes per fold on a
+single core. It writes to `output/synthetic_nested_cv/` and
+`output/synthetic_nested_cv_3seed/`, and everything it writes is git-ignored.
+See the top of the script for the settings and for how to run it on an HPC
+compute node rather than a login node.
 
+## What to expect
 
-```bash
-export UNET_DATA_DIR=/path/to/data
+One run with the default settings, on four CPU cores, took 20 minutes and gave
+a pooled CRPSS against the raw ensemble of **+0.014** - a hair better than the
+raw ensemble, with two of the six folds (2020 and 2023) slightly negative. The
+Brier skill score against the raw ensemble is positive at every threshold
+(+0.01 to +0.11, rising with the threshold), and the model's AUC overtakes the
+raw ensemble's only above 30 mm.
 
-cd unet
-python3 nested_cv.py --outer_index 0 --log_inputs --loc_clim \
-    --depths 2 --batch_sizes 8,16,32,64 --epoch_choices 10,15,20,30,40 --n_trials 30
-python3 nested_cv.py --summary                     # once all six folds are done
+That is a much weaker showing than the same code makes on the real 32 x 32 crop,
+where the pooled CRPSS is about +0.11, and it is worth knowing why before
+reading it as a bug:
 
-python3 final_multiseed.py --outer_index 0 --seeds 42,43,44 --log_inputs --loc_clim
+- the simulated ensemble is drawn from the same gamma family the CSGD fits, so
+  apart from the wet bias and the narrow spread there is little for the model to
+  correct, whereas a real ensemble is wrong in many more ways;
+- the per-year offset in the simulation is unknowable for a held-out year, so
+  part of the error is irreducible by construction;
+- with so little data the network starts overfitting the development years
+  almost immediately.
 
-cd ../metrics
-python3 score_nested_cv.py nested_cv_3seed
-python3 verify_nested_cv.py nested_cv_3seed
-```
+**Training longer makes it worse, not better.** On fold 2021 at a fixed learning
+rate of 3e-4, the test CRPS was 6.70 after 3 epochs, 7.18 after 15 and 7.61
+after 40, against a raw ensemble at 6.96. If the numbers look poor, raising
+`EPOCH_CHOICES` is the wrong lever.
 
-`score_nested_cv.py` and `verify_nested_cv.py` check every path before writing
-and refuse to write outside this repository; the input data are only read.
+The learning-rate range does matter, though: `run_synthetic.sh` caps it at 5e-4
+rather than the 1e-3 of the real runs, because two or three epochs at a rate
+near 1e-3 trains badly. Before that cap, fold 2021 scored a CRPSS of -0.71 and
+the pooled figure was -0.09.
 
-
-## Base reference code
-
-This work started from the code released with *Distributional Regression U-Nets
-for the Postprocessing of Precipitation Ensemble Forecasts* by R. Pic,
-C. Dombry, P. Naveau and M. Taillardat
-([arXiv:2407.02125](https://arxiv.org/abs/2407.02125)), which is MIT licensed
-and which the `LICENSE` file reproduces. 
-
-
-## Acknowledgment
-This work was supported by the HEavy Precipitation forecast Postprocessing for India with Machine Learning (HEPPI-ML) project under the Weather and Climate Science for Service Partnership (WCSSP) India programme, funded by the UK Government’s International Science Partnerships Fund, with the UK Met Office as a delivery partner, and by the Natural Environment Research Council (NERC; grant no. NE/X014827/1) through the Bridge project. 
-We thank the National Centre for Medium Range Weather Forecasting (NCMRWF), India, for providing the NEPS-G ensemble rainfall forecasts. We also thank Romain Pic, Clément Dombry, Philippe Naveau, and Maxime Taillardat for making their distributional regression U-Net code publicly available. We gratefully acknowledge the use of the
-University of Birmingham’s BlueBEAR High Performance Computing (HPC) service for model training and evaluation
+Your numbers will differ in any case: three randomly drawn trials per fold is a
+noisy search, and cuDNN and BLAS make training non-deterministic between
+machines.
