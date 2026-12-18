@@ -17,15 +17,6 @@ The seed is fixed, so the arrays are identical on every machine and
 `synthetic_info.json`, which records the settings and the resulting statistics,
 is reproduced byte for byte. `--help` lists what can be varied.
 
-The generator reproduces only the properties the pipeline actually depends on:
-
-| Property | Why the pipeline needs it |
-| -------- | ------------------------- |
-| A land/sea mask, sea NaN in the observations | exercises the masking of the loss and of every score |
-| A smooth spatial climatology | gives the per-pixel scalers and the location-climatology channels something to remove |
-| Zero-inflated, heavy-tailed daily rainfall | the CSGD has a point mass at zero and a long right tail to fit |
-| Rain at every verification threshold | all of 1, 10, 30, 60 and 100 mm have a non-zero base rate, so ROC and reliability are defined |
-| An ensemble that is skilful but wet-biased and underdispersive | leaves something for post-processing to correct, so the smoke test is slightly more informative than noise |
 
 ## Shapes
 
