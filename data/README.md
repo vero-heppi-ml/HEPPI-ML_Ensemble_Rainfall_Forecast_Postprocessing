@@ -1,4 +1,4 @@
-# Synthetic data
+# Sample data
 
 Simulated inputs, generated from a seed by
 `preprocessing/make_synthetic_data.py`, so that the whole pipeline can be run
