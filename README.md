@@ -177,14 +177,7 @@ This work started from the code released with *Distributional Regression U-Nets
 for the Postprocessing of Precipitation Ensemble Forecasts* by R. Pic,
 C. Dombry, P. Naveau and M. Taillardat
 ([arXiv:2407.02125](https://arxiv.org/abs/2407.02125)), which is MIT licensed
-and which the `LICENSE` file reproduces. The U-Net, the CRPS losses and the
-`NN_*_model` wrappers derive from that repository. Added here: the NCMRWF/IMD
-India configuration on the 0.25° grid, the location-climatology and static
-input channels, the per-pixel scaling of this domain, the numerical safeguards
-in the losses (parameter clipping, NaN guards, masking of sea points), the
-nested year-wise cross-validation with Optuna, the multi-seed final models and
-the verification scripts.
-
+and which the `LICENSE` file reproduces. 
 References
 - Pic, R., Dombry, C., Naveau, P. and Taillardat, M. (2024), arXiv:2407.02125.
 
